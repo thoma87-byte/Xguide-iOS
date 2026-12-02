@@ -1,0 +1,13 @@
+build/
+DerivedData/
+*.xcodeproj/
+*.xcarchive
+*.xcresult
+xcuserdata/
+.build/
+.swiftpm/
+ipa/
+*.ipa
+.DS_Store
+.env
+*.p8

@@ -1,0 +1,19 @@
+name: vendor-telly
+# Manual, one-time: imports Telly's app sources into Telly/ and commits them.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/vendor-telly.sh
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A Telly
+          git commit -m "Import Telly app sources (MIT, johnpc/telly-apple@bd7d70c) with Xguide identifiers" || echo "nothing to commit"
+          git push

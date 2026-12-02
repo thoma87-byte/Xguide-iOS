@@ -1,0 +1,14 @@
+Xguide iOS skeleton
+
+This project is derived from Telly (https://github.com/johnpc/telly-apple),
+Copyright (c) 2026 John Corser, used under the MIT License (see LICENSE).
+Source snapshot: telly-apple commit bd7d70c422ebd391a3bde76f6203f1df5d45d268.
+
+Changes from upstream: iOS-only target renamed Xguide, bundle ID
+com.ericthomason.xguide.ios, display name Xguide, signing team removed,
+tvOS assets, tests and docs dropped, local-network usage string added,
+unsigned-IPA GitHub Actions workflow added. Telly/ was imported with
+scripts/vendor-telly.sh.
+
+Third-party packages: VLCKit via vlckit-spm (LGPL-2.1), GRDB.swift (MIT),
+SWCompression (MIT).

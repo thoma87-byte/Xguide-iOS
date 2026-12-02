@@ -1,0 +1,76 @@
+# Xguide iOS skeleton. Derived from Telly (https://github.com/johnpc/telly-apple, MIT).
+# xcodegen is the source of truth; the workflow runs `xcodegen generate` on CI.
+# iOS only (Telly's tvOS destination is dropped). No signing team: CI builds an
+# unsigned .app and the installer (Sideloadly / Xcode) signs it on install.
+name: Xguide
+options:
+  bundleIdPrefix: com.ericthomason
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  SWCompression:
+    url: https://github.com/tsolomko/SWCompression
+    exactVersion: "4.9.1"
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    exactVersion: "6.29.3"
+  # Prebuilt VLCKit XCFramework (MobileVLCKit.framework for iOS); import as VLCKitSPM.
+  VLCKitSPM:
+    url: https://github.com/tylerjonesio/vlckit-spm
+    exactVersion: "3.6.0"
+
+targets:
+  Xguide:
+    type: application
+    platform: iOS
+    sources:
+      - path: Telly
+    dependencies:
+      - package: SWCompression
+      - package: GRDB
+      - package: VLCKitSPM
+    info:
+      path: Telly/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # IPTV playlists, guides and streams are often plain http://.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsArbitraryLoadsForMedia: true
+        # Needed later for House / Take-Join / switchboard talking to TVs on the LAN.
+        NSLocalNetworkUsageDescription: Xguide talks to TVs and boxes on your home network.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ericthomason.xguide.ios
+        PRODUCT_NAME: Xguide
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_CFBundleDisplayName: Xguide
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: "NO"
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.entertainment"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+
+schemes:
+  Xguide:
+    build:
+      targets:
+        Xguide: all

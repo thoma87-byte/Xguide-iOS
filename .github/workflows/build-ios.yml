@@ -1,0 +1,61 @@
+name: build-ios
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tool versions
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build unsigned iphoneos Release
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Xguide.xcodeproj \
+            -scheme Xguide \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DD \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package Xguide.ipa and verify VLCKit is embedded
+        run: |
+          set -euo pipefail
+          APP="build/DD/Build/Products/Release-iphoneos/Xguide.app"
+          test -d "$APP"
+          echo "== Frameworks in app =="; ls -la "$APP/Frameworks" || true
+          VLC=$(find "$APP/Frameworks" -maxdepth 1 -type d -name '*VLCKit*.framework' | head -1)
+          if [ -z "$VLC" ]; then echo "::error::No VLCKit framework embedded in $APP/Frameworks"; exit 1; fi
+          BIN="$VLC/$(basename "$VLC" .framework)"
+          test -f "$BIN" || { echo "::error::$VLC has no binary"; exit 1; }
+          lipo -info "$BIN"; du -sh "$VLC"
+          otool -L "$APP/Xguide" | grep -i vlc || { echo "::error::Xguide binary does not link VLCKit"; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
+          rm -rf ipa && mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          (cd ipa && zip -qry ../Xguide.ipa Payload)
+          ls -l Xguide.ipa
+          unzip -l Xguide.ipa | grep -E 'VLCKit.framework/[^/]+$' | head
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Xguide-ipa
+          path: Xguide.ipa
+          retention-days: 7
+          if-no-files-found: error
